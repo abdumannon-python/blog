@@ -1,0 +1,575 @@
+{
+  "info": {
+    "name": "Blog Platform API",
+    "_postman_id": "blog-platform-api",
+    "description": "DRF Blog Platform - 6-oy imtihoni\n\nAsosiy endpointlar:\n- Authentication (register, login, logout)\n- Posts (CRUD)\n- Comments\n- Favorites\n- Recently Viewed\n- Like/Dislike",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"test_user\",\n    \"email\": \"test@example.com\",\n    \"password\": \"testpass123\",\n    \"password2\": \"testpass123\",\n    \"first_name\": \"Test\",\n    \"last_name\": \"User\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/register/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "register", ""]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"access_token\", jsonData.access);",
+                  "pm.collectionVariables.set(\"refresh_token\", jsonData.refresh);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"alisher_dev\",\n    \"password\": \"testpass123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "login", ""]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/token/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "token", "refresh", ""]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/logout/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "logout", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/profile/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "profile", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Updated\",\n    \"last_name\": \"Name\",\n    \"bio\": \"Yangi bio\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/profile/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "profile", ""]
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"old_password\": \"testpass123\",\n    \"new_password\": \"newpass123\",\n    \"new_password2\": \"newpass123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/change-password/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "change-password", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "Get All Posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Posts with Search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/?search=django",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", ""],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "django"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Posts by Author",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/?author=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", ""],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Posts with Ordering",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/?ordering=-created_at",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", ""],
+              "query": [
+                {
+                  "key": "ordering",
+                  "value": "-created_at"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Post",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Create Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Yangi post sarlavhasi\",\n    \"content\": \"Bu yerda post kontenti joylashadi. Juda qiziqarli maqola...\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Post",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Yangilangan sarlavha\",\n    \"content\": \"Yangilangan kontent\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Post",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Add to Favorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/favorite/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", "favorite", ""]
+            }
+          }
+        },
+        {
+          "name": "Remove from Favorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/unfavorite/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", "unfavorite", ""]
+            }
+          }
+        },
+        {
+          "name": "Like Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/like/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", "like", ""]
+            }
+          }
+        },
+        {
+          "name": "Dislike Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/dislike/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", "dislike", ""]
+            }
+          }
+        },
+        {
+          "name": "Remove Reaction",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/posts/1/remove_reaction/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "posts", "1", "remove_reaction", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Get All Comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/blog/comments/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "comments", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Comments by Post",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/blog/comments/?post=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "comments", ""],
+              "query": [
+                {
+                  "key": "post",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"post\": 1,\n    \"content\": \"Juda foydali maqola! Rahmat.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/blog/comments/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "comments", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Comment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"content\": \"Yangilangan komment\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/blog/comments/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "comments", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Comment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/comments/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "comments", "1", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Favorites & Recently Viewed",
+      "item": [
+        {
+          "name": "Get My Favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/favorites/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "favorites", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Recently Viewed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/blog/recently-viewed/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "blog", "recently-viewed", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
